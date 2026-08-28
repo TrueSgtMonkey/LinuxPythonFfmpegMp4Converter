@@ -9,16 +9,34 @@ ARG_TO_AUDIO_TYPE = {
 def main():
     dir_to_run: str
     run_type: str = "mp3"
+    is_mp4_found: bool = False
     for arg in sys.argv:
         if arg in ARG_TO_AUDIO_TYPE:
             run_type = ARG_TO_AUDIO_TYPE[arg]
+        if arg.endswith(".mp4"):
+            is_mp4_found = True
     
-    if len(sys.argv) < 2:
+    if (not is_mp4_found) or (len(sys.argv) < 2):
         dir_to_run = input("Directory to convert all MP4s: ")
+        if not is_mp4_found:
+            run_type = get_run_type_at_runtime(run_type)
+
         convert_in_dir(dir_to_run, run_type)
     else:
         for arg in sys.argv:
             convert_in_dir(arg, run_type)
+
+def get_run_type_at_runtime(run_type: str) -> str:
+    run_type_choice: int = int(input(
+        "1) MP3\n" +
+        "2) WAV\n" +
+        "Choice: "
+    ))
+
+    if run_type_choice == 2:
+        run_type = ARG_TO_AUDIO_TYPE["-wav"]
+
+    return run_type
 
 def convert_in_dir(dir_to_run: str, run_type: str):
     if not os.path.isdir(dir_to_run):
@@ -33,7 +51,7 @@ def convert_in_dir(dir_to_run: str, run_type: str):
     os.chdir(original_path)
 
 def output_audio(file: str, file_type: str):
-    dot_idx: int = file.find(".")
+    dot_idx: int = file.find(".mp4")
     if dot_idx == -1:
         return
 
